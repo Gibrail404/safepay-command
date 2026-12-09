@@ -5,7 +5,7 @@ export type Config = { token: string; actor: string };
 export const STORAGE_KEY = "safepay-console-session";
 export const SIGNED_OUT_EVENT = "safepay-signed-out";
 // The server is fixed at build time. Local development sets NEXT_PUBLIC_API_URL; otherwise this is the hosted server.
-export const SERVER = (process.env.NEXT_PUBLIC_API_URL || "https://safepay-api-axxr.onrender.com").replace(/\/$/, "");
+export const SERVER = (process.env.NEXT_PUBLIC_API_URL || "https://safepay-command-production-31e5b7ff.up.railway.app").replace(/\/$/, "");
 
 export class ApiError extends Error {
   status: number;
