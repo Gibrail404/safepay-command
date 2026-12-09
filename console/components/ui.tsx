@@ -29,7 +29,7 @@ export function PageHeader({ title, lede, source, steps }: { title: string; lede
       <p className="lede">{lede}</p>
       {source && <p className="source"><span className="source-tag">Data</span> {source}</p>}
       {steps && steps.length > 0 && (
-        <details className="howto" open>
+        <details className="howto">
           <summary>How to use this page</summary>
           <ol>{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
         </details>)}
