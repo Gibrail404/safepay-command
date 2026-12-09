@@ -2,7 +2,7 @@
 
 An AI decision platform for payment risk, sanctions screening and fraud investigation, built in public as a portfolio project. It is independent and is not affiliated with, endorsed by, or built from any company's data or code.
 
-**Status: milestones M0 to M6 built and tested. Not deployed to a cloud yet** (the container image is built and run locally; see [docs/DEPLOY.md](docs/DEPLOY.md)). Every number below comes from a generated report in `docs/reports/`, each of which states whether its data is real or simulated.
+**Status: milestones M0 to M6 built and tested, and deployed on free tiers.** Live console: https://safepay-command.vercel.app (API on Railway, database on Neon; see [docs/DEPLOY.md](docs/DEPLOY.md)). Sign-up creates an analyst account on the demo tenant. Every number below comes from a generated report in `docs/reports/`, each of which states whether its data is real or simulated.
 
 - Master spec: [docs/SPEC.md](docs/SPEC.md) · Harness design: [docs/HARNESS.md](docs/HARNESS.md) · Data register and licence caveats: [docs/DATA.md](docs/DATA.md)
 - [Threat model](docs/THREAT_MODEL.md) (each threat with its test and its residual risk) · [Model cards](docs/MODEL_CARDS.md) · [Product requirements](docs/PRD.md) · [Deploying](docs/DEPLOY.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Blog draft](docs/BLOG.md)
