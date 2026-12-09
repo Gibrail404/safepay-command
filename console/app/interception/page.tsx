@@ -94,7 +94,7 @@ export default function InterceptionPage() {
                     <div className="bubble q"><span className="who">Bank</span>{t.question}</div>
                     {t.answer !== null && <div className="bubble a"><span className="who">{mode === "play" ? "You" : "Simulated customer"}</span>{t.answer}</div>}
                   </div>))}
-                {busy && <div className="bubble q typing"><span className="who">Bank</span>{busy}</div>}
+                {busy && <div className="bubble q typing"><span className="who">Bank</span><span className="dots" aria-hidden="true"><i /><i /><i /></span><span className="sr">{busy}</span></div>}
                 <div ref={endRef} />
               </div>
               {waitingForCustomer && !busy && (

@@ -12,7 +12,15 @@ export function Provenance({ value }: { value: "real" | "simulated" | "mixed" })
   return <Chip kind={value} title={tip}>{text}</Chip>;
 }
 
-export function Loading({ what = "Loading" }: { what?: string }) { return <div className="state" role="status">{what}…</div>; }
+export function Loading({ what = "Loading", lines = 3 }: { what?: string; lines?: number }) {
+  const label = what.replace(/[….]+$/, "");
+  return (
+    <div className="loader" role="status" aria-live="polite">
+      <div className="loader-top"><span className="spinner" aria-hidden="true" /><span className="loader-label">{label}</span></div>
+      <div className="skel" aria-hidden="true">{Array.from({ length: lines }, (_, i) => <span key={i} style={{ width: `${92 - i * 14}%` }} />)}</div>
+    </div>
+  );
+}
 export function Empty({ children }: { children: ReactNode }) { return <div className="state empty">{children}</div>; }
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return <div className="state error" role="alert"><p>{message}</p>{onRetry && <button type="button" className="btn" onClick={onRetry}>Try again</button>}</div>;
