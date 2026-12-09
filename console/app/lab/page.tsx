@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useConfig } from "@/components/providers";
 import { call, useApi, type Frontier, type FrontierRow, type SimResult } from "@/lib/api";
 import { useCountTo } from "@/components/motion";
-import { Card, ErrorBox, Loading, Provenance } from "@/components/ui";
+import { Card, ErrorBox, Loading, PageHeader, Provenance } from "@/components/ui";
 
 const W = 640, H = 380, PL = 58, PR = 18, PT = 18, PB = 52;
 const px = (v: number) => PL + (v / 40) * (W - PL - PR);          // x axis: good payments held, 0 to 40 %
@@ -44,10 +44,16 @@ export default function LabPage() {
 
   return (
     <>
-      <h1>Decision Lab</h1>
-      <p><Provenance value="simulated" /> <span className="muted">Simulated payments with assumed scam behaviour. Amounts follow the real ULB card data. Not evidence about real customers.</span></p>
-      <p>Every good payment you pause costs a customer some friction. Every scam you miss costs money. Move the two thresholds and see the trade-off for a simple policy: <strong>warn</strong> payments from one suspicion score, and <strong>hold</strong> them from a higher one. The simulator runs 100,000 payments with a fixed seed, so the same sliders always give the same answer.</p>
+      <PageHeader title="Decision Lab" lede={<>You are the bank&apos;s risk manager. Decide <strong>how suspicious a payment must look</strong> before the bank warns the customer, and before it pauses the payment. Strict rules stop more scams but annoy more good customers. This page shows that trade-off.</>}
+        source={<><Provenance value="simulated" /> 100,000 simulated payments with assumed scam behaviour (amounts follow real card data). It is a what-if tool, not evidence about real customers. The same sliders always give the same answer.</>}
+        steps={["Press a preset (Lenient, Balanced or Strict), or move the two sliders yourself.", "Read the four numbers: scam money stopped, good payments held, good payments warned, and the overall cost.", "On the chart, the red dot is your policy. The curve is what simple reference policies achieve, so you can see if yours is a good trade."]} />
       <Card title="Your policy">
+        <p className="muted small">The <strong>suspicion score</strong> runs from 0 (looks normal) to 3.5 (very suspicious). <strong>Warn</strong> shows the customer a warning. <strong>Hold</strong> pauses the payment until a person checks it. A hold score should be at or above the warn score.</p>
+        <div className="presets" role="group" aria-label="Presets">
+          <span className="muted small">Try:</span>
+          {([["Lenient", 1.8, 3.0, "few interruptions, more scams get through"], ["Balanced", 0.8, 1.6, "the default"], ["Strict", 0.3, 0.8, "stops most scams, many good payments paused"]] as const).map(([name, w, h, tip]) => (
+            <button key={name} type="button" className={`btn${warn === w && hold === h ? " on" : ""}`} title={tip} onClick={() => { setWarn(w); setHold(h); }}>{name}</button>))}
+        </div>
         <div className="sliders">
           <label>Warn from score <strong>{warn.toFixed(1)}</strong>
             <input type="range" min={0} max={3.5} step={0.1} value={warn} onChange={(e) => { const v = Number(e.target.value); setWarn(v); if (v > hold) setHold(v); }} aria-label="Warn from score" /></label>
@@ -61,6 +67,7 @@ export default function LabPage() {
             <div className="stat"><div className="stat-value">{r ? <Num value={r.good_payments_warned_share * 100} digits={1} suffix="%" /> : "…"}</div><div className="stat-label">Good payments warned</div></div>
             <div className="stat"><div className="stat-value">{r ? <Num value={r.value_per_payment} digits={2} /> : "…"}</div><div className="stat-label">Value per payment (closer to 0 is better)</div></div>
           </div>)}
+        {r && !error && <p className="callout" aria-live="polite">With these settings the bank would stop about <strong>{(r.scam_money_stopped_share * 100).toFixed(0)}%</strong> of the money scammers try to steal, but it would pause <strong>{(r.good_payments_held_share * 100).toFixed(1)}%</strong> of genuine payments and warn <strong>{(r.good_payments_warned_share * 100).toFixed(1)}%</strong> more.</p>}
       </Card>
       <Card title="The trade-off">
         {frontier.loading ? <Loading what="Running the simulator" /> : frontier.error ? <ErrorBox message={frontier.error} onRetry={frontier.reload} /> : (

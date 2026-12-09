@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useConfig } from "@/components/providers";
 import { useApi, type Overview } from "@/lib/api";
-import { Card, Chip, Empty, ErrorBox, Loading, Stat } from "@/components/ui";
+import { Card, Chip, Empty, ErrorBox, Loading, PageHeader, Stat } from "@/components/ui";
 
 const KIND_LABEL: Record<string, string> = { "case.imported": "Cases imported", "case.investigated": "Investigated", "case.dispositioned": "Decided", decision: "Payment decisions", event: "Events" };
 const KIND_COLOR: Record<string, string> = { "case.imported": "#8a96ad", "case.investigated": "#1f5fd6", "case.dispositioned": "#0f7a4b", decision: "#d9822b", event: "#9b59b6" };
@@ -25,8 +25,16 @@ export default function OverviewPage() {
   const dTotal = data.decisions.total;
   return (
     <>
-      <h1>Overview</h1>
-      <p className="muted">Everything here is counted from what this server has really recorded. Nothing is estimated or invented.</p>
+      <PageHeader title="Overview" lede="A live summary of what this system has done so far: how many accounts are waiting for review, how many payments it has judged, and how well its AI is behaving."
+        source="Counted from this server's own database every time you open the page. Nothing here is typed in by hand. Numbers start at zero on a fresh server and grow as you use the demo." />
+      <Card title="Take the 2-minute tour (good order for a demo)">
+        <ol className="tour">
+          <li><span><Link href="/interception">Interception</Link>: send a scam payment to the bank, answer its questions as the customer, and watch it get held. This creates real decisions you will see below.</span></li>
+          <li><span><Link href="/audit">Audit trail</Link>: find your decision in the tamper-proof record. Edit a copy of a record and watch the check catch it.</span></li>
+          <li><span><Link href="/cases">Cases</Link>: open a flagged case and press Run investigation to see the AI write a fact-checked summary.</span></li>
+          <li><span><Link href="/lab">Decision Lab</Link>: choose how strict the bank should be and see the trade-off between stopped scams and annoyed customers.</span></li>
+        </ol>
+      </Card>
       <div className="stats">
         <Stat label="Open cases" value={data.cases.open} />
         <Stat label="Open, high priority" value={data.cases.open_high_priority} />

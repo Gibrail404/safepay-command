@@ -20,3 +20,19 @@ export function Card({ title, children, aside }: { title?: string; children: Rea
   return <section className="card">{(title || aside) && <header className="card-head"><h2>{title}</h2>{aside}</header>}{children}</section>;
 }
 export function Stat({ label, value }: { label: string; value: ReactNode }) { return <div className="stat"><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>; }
+
+/** Every page starts the same way: what this page is, where its data comes from, and how to use it, in plain words. */
+export function PageHeader({ title, lede, source, steps }: { title: string; lede: ReactNode; source?: ReactNode; steps?: ReactNode[] }) {
+  return (
+    <header className="page-head">
+      <h1>{title}</h1>
+      <p className="lede">{lede}</p>
+      {source && <p className="source"><span className="source-tag">Data</span> {source}</p>}
+      {steps && steps.length > 0 && (
+        <details className="howto" open>
+          <summary>How to use this page</summary>
+          <ol>{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+        </details>)}
+    </header>
+  );
+}

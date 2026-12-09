@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useConfig } from "@/components/providers";
 import { useApi, type CaseRow, type Stats } from "@/lib/api";
-import { Card, Chip, Empty, ErrorBox, Loading, Provenance, Stat } from "@/components/ui";
+import { Card, Chip, Empty, ErrorBox, Loading, PageHeader, Provenance, Stat } from "@/components/ui";
 
 const PAGE = 25;
 
@@ -15,7 +15,9 @@ export default function CasesPage() {
   const list = useApi<{ total: number; cases: CaseRow[] }>(cfg, `/v1/cases?limit=${PAGE}&offset=${offset}${status ? `&status=${status}` : ""}`);
   return (
     <>
-      <h1>Cases</h1>
+      <PageHeader title="Cases" lede="A case is a group of flagged accounts or payments that look connected and need a human to review. This is the analyst's work queue: open a case, read the AI's fact-checked summary, then decide."
+        source="Stored in this server's database. Each row is marked Real data (a public dataset) or Simulated. Deciding a case writes to the audit trail."
+        steps={["Pick a case from the queue below.", "Open it and press Run investigation to get a summary where every sentence points to a fact.", "Choose Escalate, or Dismiss as licit (you must give a reason if the AI recommended escalating). Your decision is recorded with your name."]} />
       <div className="stats">
         {stats.data ? <>
           <Stat label="Open cases" value={stats.data.open} />

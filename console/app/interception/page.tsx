@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useConfig } from "@/components/providers";
 import { call, useApi, type InterceptionState, type ScenarioInfo, type TraceStep } from "@/lib/api";
 import { RunTrace } from "@/components/trace";
-import { Card, Chip, ErrorBox, Loading } from "@/components/ui";
+import { Card, Chip, ErrorBox, Loading, PageHeader } from "@/components/ui";
 
 const OUTCOME: Record<string, { label: string; kind: "good" | "warn" | "high"; text: string }> = {
   allow: { label: "Allowed", kind: "good", text: "The payment goes ahead." },
@@ -51,8 +51,10 @@ export default function InterceptionPage() {
 
   return (
     <>
-      <h1>Interception</h1>
-      <p>One payment, start to finish: a risk score, up to three questions to the customer, the warning signs their answers show, the policy decision, a message to the customer, and the audit record. <strong>The AI reads and asks; the model scores; the policy engine decides.</strong> The AI can never approve or block a payment, and what the customer says can only add friction.</p>
+      <PageHeader title="Interception" lede={<>See how the bank stops a scam. A customer is about to send money. The system scores the risk, asks the customer a few questions, and decides whether to <strong>allow, warn, hold or block</strong> the payment.</>}
+        source="Real card transactions from a public dataset, scored by the real trained model. The recipient and everything the customer says are simulated. Each run is saved to the audit trail."
+        steps={["Pick a scenario below. Each one is a different kind of payment (a coached scam victim, a genuine payment, and so on).", <>Choose who answers the bank&apos;s questions: you (type the replies) or a simulated customer (automatic).</>, "Press Start this payment, then read the decision, the message the customer would get, and the step-by-step trace at the bottom.", "The page reveals whether the payment was really a scam only after the decision, so you can see if the system got it right."]} />
+      <p className="callout"><strong>Who does what:</strong> the AI only reads the customer&apos;s answers and writes the questions. The risk model gives a score. Fixed policy rules make the decision. The AI can never approve or block a payment on its own.</p>
       <Card title="Choose a scenario">
         {scenarios.loading ? <Loading /> : scenarios.error ? <ErrorBox message={scenarios.error} onRetry={scenarios.reload} /> : (
           <>
@@ -61,11 +63,15 @@ export default function InterceptionPage() {
                 <button key={s.kind} type="button" role="radio" aria-checked={kind === s.kind} className={`scen${kind === s.kind ? " on" : ""}`} onClick={() => setKind(s.kind)}>{s.label}</button>))}
             </div>
             <div className="row">
-              <label className="inline"><input type="radio" name="mode" checked={mode === "play"} onChange={() => setMode("play")} /> I answer as the customer</label>
-              <label className="inline"><input type="radio" name="mode" checked={mode === "auto"} onChange={() => setMode("auto")} /> Play the customer for me</label>
+              <label className="inline"><input type="radio" name="mode" checked={mode === "play"} onChange={() => setMode("play")} /> I answer as the customer <span className="muted small">(you type the replies)</span></label>
+              <label className="inline"><input type="radio" name="mode" checked={mode === "auto"} onChange={() => setMode("auto")} /> Play the customer for me <span className="muted small">(a simulated customer replies on its own)</span></label>
               <button type="button" className="btn primary" onClick={() => start()} disabled={!canAct || !!busy}>{canAct ? "Start this payment" : "Your role is read-only"}</button>
             </div>
-            <p className="muted small">Each scenario uses a real held-out card transaction scored by the real model. The payee&apos;s age and everything the customer says are simulated. Whether it is a scam stays hidden until the decision.</p>
+            <div className="glossary">
+              <p><strong>What the terms mean.</strong> <em>Payee</em> is the person or company being paid. <em>Payee first seen 2 days ago</em> means the customer added this recipient only 2 days ago. Scams often use brand-new recipients, so a newer payee makes the payment look riskier.</p>
+              <p><em>Risk band</em> is the model&apos;s verdict (normal, elevated or high) for how likely the payment is fraud. <em>Held</em> means the payment is paused until a person checks it.</p>
+              <p className="muted">Each scenario uses a real held-out card transaction scored by the real model. The payee&apos;s age and everything the customer says are simulated. Whether it is a scam stays hidden until the decision.</p>
+            </div>
           </>)}
       </Card>
       {error && <ErrorBox message={error} />}
@@ -74,9 +80,9 @@ export default function InterceptionPage() {
         <>
           <Card title="The payment" aside={<span className="chips"><Chip kind="real" title={p.provenance}>Real transaction and model</Chip> <Chip kind="simulated">Simulated payee and customer</Chip></span>}>
             <div className="stats">
-              <div className="stat"><div className="stat-value">{p.currency} {p.amount.toFixed(0)}</div><div className="stat-label">Amount</div></div>
-              <div className="stat"><div className="stat-value">{p.payee_age_days === 0 ? "today" : `${p.payee_age_days} day${p.payee_age_days === 1 ? "" : "s"}`}</div><div className="stat-label">Payee first seen</div></div>
-              <div className="stat"><div className="stat-value"><Chip kind={bandKind(p.risk.risk_band)}>{p.risk.risk_band}</Chip></div><div className="stat-label">Model risk band (score {p.risk.risk_score.toFixed(5)})</div></div>
+              <div className="stat"><div className="stat-value">{p.currency} {p.amount.toFixed(0)}</div><div className="stat-label">Amount being sent</div></div>
+              <div className="stat"><div className="stat-value">{p.payee_age_days === 0 ? "today" : `${p.payee_age_days} day${p.payee_age_days === 1 ? "" : "s"} ago`}</div><div className="stat-label">Payee first seen (a new payee is riskier)</div></div>
+              <div className="stat"><div className="stat-value"><Chip kind={bandKind(p.risk.risk_band)}>{p.risk.risk_band}</Chip></div><div className="stat-label">Risk band from the model (score {p.risk.risk_score.toFixed(5)})</div></div>
             </div>
             <p className="muted small">{p.trigger.length ? `Questions are asked because: ${p.trigger.join(" ")}` : "No reason to add friction, so the payment goes straight to the policy."}</p>
           </Card>

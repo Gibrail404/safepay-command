@@ -1,7 +1,7 @@
 "use client";
 import { useConfig } from "@/components/providers";
 import { useApi, type LedgerEntry } from "@/lib/api";
-import { Card, Chip, Empty, ErrorBox, Loading } from "@/components/ui";
+import { Card, Chip, Empty, ErrorBox, Loading, PageHeader } from "@/components/ui";
 import { LedgerDemo } from "@/components/ledger-demo";
 
 export default function AuditPage() {
@@ -10,8 +10,9 @@ export default function AuditPage() {
   const entries = useApi<LedgerEntry[]>(cfg, "/v1/audit?limit=100");
   return (
     <>
-      <h1>Audit trail</h1>
-      <p className="muted">Every import, investigation and decision is written to a tamper-evident chain: each entry includes the fingerprint of the one before it.</p>
+      <PageHeader title="Audit trail" lede="A permanent log of everything this system did: cases imported, investigations run, payments decided and analyst decisions. Each entry carries the fingerprint of the one before it, so editing an old entry breaks every entry after it."
+        source="Real records written by this server as you use the app. Your own decisions from the Interception and Cases pages appear here."
+        steps={["Check the Integrity check below: it re-verifies the whole chain.", "In the tamper demo, pick a record and press Change record to edit a copy in your browser. Watch the chain break and the first broken record turn red.", "Scroll down to see the real entries, oldest first."]} />
       <Card title="Integrity check">
         {verify.loading ? <Loading what="Checking the chain" /> : verify.error ? <ErrorBox message={verify.error} onRetry={verify.reload} /> : verify.data && (
           verify.data.ok ? <p><Chip kind="good">Chain intact</Chip> {verify.data.checked} entries checked.</p> : <p><Chip kind="high">Chain broken</Chip> {verify.data.reason} (entry {verify.data.bad_seq})</p>)}

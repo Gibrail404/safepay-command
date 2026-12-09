@@ -57,15 +57,34 @@ export function Providers({ children }: { children: ReactNode }) {
   const setCfg = (c: Config | null) => { setCfgState(c); try { c ? localStorage.setItem(STORAGE_KEY, JSON.stringify(c)) : localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ } };
   if (!ready) return <div className="state" role="status">Loading…</div>;
   if (!cfg) return <SignIn onSave={setCfg} />;
-  const nav = [["/overview", "Overview"], ["/interception", "Interception"], ["/cases", "Cases"], ["/lab", "Decision Lab"], ["/reports", "Reports"], ["/audit", "Audit trail"]] as const;
+  const groups: { title: string; items: readonly (readonly [string, string, string, string])[] }[] = [
+    { title: "Watch", items: [["/overview", "Overview", "Today's numbers", "M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"], ["/cases", "Cases", "Flagged accounts to review", "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"]] },
+    { title: "Try it", items: [["/interception", "Interception", "Stop a scam payment, live", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"], ["/lab", "Decision Lab", "How strict should the bank be?", "M5 20V10M12 20V4M19 20v-7"]] },
+    { title: "Evidence", items: [["/reports", "Reports", "Measured results", "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"], ["/audit", "Audit trail", "Tamper-proof record", "M10 14a4 4 0 010-6l2-2a4 4 0 016 6l-1 1M14 10a4 4 0 010 6l-2 2a4 4 0 01-6-6l1-1"]] },
+  ];
   return (
     <Ctx.Provider value={{ cfg, setCfg, role, canAct: role !== "viewer" }}>
-      <header className="topbar">
-        <strong className="brand">SafePay Command</strong>
-        <nav aria-label="Main">{nav.map(([href, label]) => <Link key={href} href={href} className={path.startsWith(href) ? "active" : ""}>{label}</Link>)}</nav>
-        <span className="who">{cfg.actor}{role ? ` (${role})` : ""} · <button type="button" className="linklike" onClick={() => { signOutOnServer(cfg); setCfg(null); }}>Sign out</button></span>
-      </header>
-      <main>{children}</main>
+      <div className="app">
+        <aside className="sidebar">
+          <div className="brand-row"><span className="brand-mark" aria-hidden="true">S</span><div><strong className="brand">SafePay Command</strong><div className="brand-sub">AI payment-risk platform</div></div></div>
+          <nav aria-label="Main">
+            {groups.map((g) => (
+              <div key={g.title} className="nav-group">
+                <div className="nav-title" aria-hidden="true">{g.title}</div>
+                {g.items.map(([href, label, hint, icon]) => (
+                  <Link key={href} href={href} className={path.startsWith(href) ? "active" : ""}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+                    <span className="nav-text">{label}<span className="nav-hint" aria-hidden="true">{hint}</span></span>
+                  </Link>))}
+              </div>))}
+          </nav>
+          <div className="who">
+            <span>{cfg.actor}{role ? ` (${role})` : ""}</span>
+            <button type="button" className="linklike" onClick={() => { signOutOnServer(cfg); setCfg(null); }}>Sign out</button>
+          </div>
+        </aside>
+        <main>{children}</main>
+      </div>
     </Ctx.Provider>
   );
 }
