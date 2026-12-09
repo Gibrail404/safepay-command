@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/ui";
 import { usePathname } from "next/navigation";
 import { SIGNED_OUT_EVENT, STORAGE_KEY, authenticate, call, signOutOnServer, type Config } from "@/lib/api";
 
@@ -66,7 +67,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ cfg, setCfg, role, canAct: role !== "viewer" }}>
       <div className="app">
         <aside className="sidebar">
-          <div className="brand-row"><span className="brand-mark" aria-hidden="true">S</span><div><strong className="brand">SafePay Command</strong><div className="brand-sub">AI payment-risk platform</div></div></div>
+          <div className="brand-row"><Logo size={36} /><div><strong className="brand">SafePay Command</strong><div className="brand-sub">AI payment-risk platform</div></div></div>
           <nav aria-label="Main">
             {groups.map((g) => (
               <div key={g.title} className="nav-group">

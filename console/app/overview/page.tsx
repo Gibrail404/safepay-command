@@ -3,23 +3,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useConfig } from "@/components/providers";
 import { useApi, type Overview } from "@/lib/api";
-import { Chip, ErrorBox, Loading } from "@/components/ui";
+import { Chip, EmptyViz, ErrorBox, Icon, Kpi, Loading } from "@/components/ui";
 
 const OUTCOME = [["allow", "Allowed", "#16a36a"], ["warn", "Warned", "#e0a02a"], ["hold", "Held for review", "#e5663d"], ["block", "Blocked", "#c2314d"]] as const;
 const REASON: Record<string, string> = { LARGE_AMOUNT: "Large amount", NEW_PAYEE_LARGE_AMOUNT: "New payee, large amount", MODEL_RISK_ELEVATED: "Model risk elevated", MODEL_RISK_HIGH: "Model risk high", THIRD_PARTY_INSTRUCTED_NEW_PAYEE: "Someone told the customer to pay a new payee", PRESSURE_OR_SECRECY: "Pressure or secrecy", UNKNOWN_PAYEE_CLAIM: "Customer does not know the payee", SCREENING_HIT_CONFIRMED: "Sanctions match" };
 const KIND_COLOR: Record<string, string> = { "case.imported": "#8a96ad", "case.investigated": "#4f7cff", "case.dispositioned": "#16a36a", decision: "#e5663d", event: "#9b59b6" };
 const KIND_LABEL: Record<string, string> = { "case.imported": "Cases imported", "case.investigated": "Investigated", "case.dispositioned": "Decided", decision: "Payment decisions", event: "Events" };
-
-const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
-
-function Kpi({ icon, tone, value, label, sub }: { icon: string; tone: "blue" | "green" | "orange" | "violet"; value: ReactNode; label: string; sub: ReactNode }) {
-  return (
-    <div className={`kpi kpi-${tone}`}>
-      <span className="kpi-icon"><Icon d={icon} /></span>
-      <div><div className="kpi-value">{value}</div><div className="kpi-label">{label}</div><div className="kpi-sub">{sub}</div></div>
-    </div>
-  );
-}
 
 function Panel({ title, hint, children, aside }: { title: string; hint?: string; children: ReactNode; aside?: ReactNode }) {
   return (
@@ -27,17 +16,6 @@ function Panel({ title, hint, children, aside }: { title: string; hint?: string;
       <header className="panel-head"><div><h2>{title}</h2>{hint && <p className="panel-hint">{hint}</p>}</div>{aside}</header>
       {children}
     </section>
-  );
-}
-
-function EmptyViz({ icon, title, text, href, cta }: { icon: string; title: string; text: string; href: string; cta: string }) {
-  return (
-    <div className="empty-viz">
-      <span className="empty-icon"><Icon d={icon} /></span>
-      <strong>{title}</strong>
-      <p>{text}</p>
-      <Link href={href} className="btn primary">{cta}</Link>
-    </div>
   );
 }
 

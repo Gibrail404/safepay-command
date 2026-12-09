@@ -121,7 +121,7 @@ function DecisionCards({ st, onAgain }: { st: InterceptionState; onAgain: () => 
   return (
     <>
       <Card title="Decision">
-        <p className="decision"><Chip kind={o.kind}>{o.label}</Chip> <span>{o.text}</span></p>
+        <p className="decision" data-outcome={r.decision.outcome}><Chip kind={o.kind}>{o.label}</Chip> <span>{o.text}</span></p>
         {r.decision.reasons.length > 0 ? <ul>{r.decision.reasons.map((x) => <li key={x.rule_id}><strong>{x.code.replace(/_/g, " ").toLowerCase()}</strong> ({x.outcome}){r.reason_text[x.code] ? `: ${r.reason_text[x.code]}` : ""}</li>)}</ul> : <p className="muted">No policy rule fired.</p>}
         <p><strong>Warning signs in the answers:</strong> {flagged.length ? flagged.map((k) => <span key={k}><Chip kind="warn">{FLAG_TEXT[k] ?? k}</Chip>{" "}</span>) : <span className="muted">none found</span>}</p>
         <h3>Message to the customer</h3>

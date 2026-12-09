@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useConfig } from "@/components/providers";
 import { useApi, type ReportInfo } from "@/lib/api";
-import { Card, Empty, ErrorBox, Loading, PageHeader, Provenance } from "@/components/ui";
+import { Empty, ErrorBox, ICONS, Icon, Loading, PageHeader, Provenance } from "@/components/ui";
 
 /** One plain sentence per report: the question it answers. */
 const WHAT: Record<string, string> = {
@@ -30,10 +30,16 @@ export default function ReportsPage() {
       <PageHeader title="Reports" lede="The evidence behind the system. Each report measures one part of it (the fraud model, name screening, the AI, the scam-questioning flow) on held-out data and says honestly what the result does and does not show."
         source="Written by scripts in the repository when they were run, then saved as files. They are fixed results, not live numbers. The chip on each row says whether the data is real (a public dataset) or simulated."
         steps={["Pick a report from the list. Each line says in plain words what question it answers.", "Look at the first lines of a report: they say what data was used and what the numbers mean.", "Reports with a Simulated chip are what-if experiments, not proof about real customers."]} />
-      <Card>
-        {loading ? <Loading what="Loading reports" /> : error ? <ErrorBox message={error} onRetry={reload} /> : !data || data.length === 0 ? <Empty>No reports.</Empty> : (
-          <ul className="plain">{data.map((r) => <li key={r.name}><span style={{ flex: "1 1 280px" }}>{r.available ? <Link href={`/reports/${r.name}`}>{r.title}</Link> : <span>{r.title}</span>}{WHAT[r.name] && <span className="muted small" style={{ display: "block" }}>{WHAT[r.name]}</span>}</span> <Provenance value={r.provenance} /> {!r.available && <span className="muted">not generated on this server</span>}</li>)}</ul>)}
-      </Card>
+      {loading ? <Loading what="Loading reports" /> : error ? <ErrorBox message={error} onRetry={reload} /> : !data || data.length === 0 ? <Empty>No reports.</Empty> : (
+        <div className="report-grid">{data.map((r) => (
+          <article key={r.name} className={`rcard${r.available ? "" : " off"}`}>
+            <span className="rcard-icon"><Icon d={ICONS.chart} /></span>
+            <div className="rcard-body">
+              <h3>{r.available ? <Link href={`/reports/${r.name}`} className="stretch">{r.title}</Link> : <span>{r.title}</span>}</h3>
+              {WHAT[r.name] && <p>{WHAT[r.name]}</p>}
+              <div className="chips"><Provenance value={r.provenance} />{!r.available && <span className="muted small">not generated on this server</span>}</div>
+            </div>
+          </article>))}</div>)}
     </>
   );
 }
