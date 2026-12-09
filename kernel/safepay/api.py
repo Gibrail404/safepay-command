@@ -118,8 +118,10 @@ def create_app(settings: Settings | None = None, registry: ToolRegistry | None =
         from fastapi.middleware.cors import CORSMiddleware
         app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET", "POST"], allow_headers=["X-API-Key", "Authorization", "X-Actor", "Idempotency-Key", "Content-Type", "X-Capability"])
     if llm is None:
-        from .llm.providers import OllamaCloudProvider
-        chain = [OllamaCloudProvider(settings.ollama_api_key, m) for m in ("gemma4:31b", "deepseek-v4.1-flash")] if settings.ollama_api_key else []
+        from .llm.providers import GeminiProvider, OllamaCloudProvider
+        chain = [GeminiProvider(settings.gemini_api_key, settings.gemini_model)] if settings.gemini_api_key else []     # Gemini first (native JSON schema), Ollama Cloud as the fallback
+        if settings.ollama_api_key:
+            chain += [OllamaCloudProvider(settings.ollama_api_key, m) for m in ("gemma4:31b", "deepseek-v4.1-flash")]
         llm = LLMGateway(chain, budget=DbBudget(sf, max_requests_per_day=400, max_tokens_per_day=400_000, max_requests_per_run=6), timeout_s=12.0, deadline_s=24.0)
 
     interceptions = icp.InterceptionService(sf, llm, decisions)
